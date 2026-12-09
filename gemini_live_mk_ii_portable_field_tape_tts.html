@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GEMINI-LIVE MK-II — Portable Field Tape TTS</title>
+  <title>GEMINI-LIVE MK-II — Portable Field Tape Synthesizer</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -12,142 +12,161 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <style id="app-base-styles">
-    :root {
-      --chassis-light: #ebe6dc;
-      --chassis-mid: #dcd5c7;
-      --chassis-dark: #c6beb0;
-      --ink-dark: #1d1b18;
-      --ink-muted: #5c564d;
-      --te-orange: #f95724;
-      --vfd-bg: #11120f;
-      --vfd-amber: #ffb020;
-      --vfd-green: #3be898;
-    }
-
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #191714;
+      background-color: #1b1714;
       background-image:
-        radial-gradient(ellipse at 50% 0%, rgba(255, 196, 120, 0.08) 0%, transparent 60%),
-        repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 24px),
-        repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 24px);
+        radial-gradient(ellipse at 50% 0%, rgba(255, 198, 130, 0.10) 0%, transparent 55%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 2px, transparent 2px, transparent 48px);
     }
 
     .font-hw { font-family: 'Space Grotesk', 'Inter', sans-serif; }
     .font-vfd { font-family: 'JetBrains Mono', monospace; }
 
-    /* Brushed aluminum chassis */
-    .chassis-body {
-      background: linear-gradient(175deg, #eeeae1 0%, #dfd9cc 48%, #d4cdbf 100%);
+    /* Rubberized protective side bumpers */
+    .rubber-bumper {
+      background: linear-gradient(180deg, #2a2723 0%, #191714 100%);
       box-shadow:
-        0 28px 65px rgba(0, 0, 0, 0.72),
-        0 4px 12px rgba(0, 0, 0, 0.45),
-        inset 0 2px 0 rgba(255, 255, 255, 0.85),
-        inset 0 -3px 0 rgba(120, 110, 95, 0.45);
-    }
-
-    /* Recessed module bay */
-    .bay-recessed {
-      background: #d2cbbe;
-      box-shadow:
-        inset 0 2px 5px rgba(0, 0, 0, 0.16),
-        inset 0 1px 0 rgba(0, 0, 0, 0.08),
-        0 1px 0 rgba(255, 255, 255, 0.7);
-    }
-
-    /* Dark smoked VFD / tape deck window */
-    .vfd-screen {
-      background: radial-gradient(circle at 50% 30%, #1c1e18 0%, #0d0e0b 100%);
-      box-shadow:
-        inset 0 3px 10px rgba(0, 0, 0, 0.9),
-        inset 0 0 0 1px rgba(255, 176, 32, 0.15),
-        0 1px 0 rgba(255, 255, 255, 0.65);
-    }
-
-    .vfd-glow {
-      text-shadow: 0 0 8px rgba(255, 176, 32, 0.45);
-    }
-
-    .vfd-glow-green {
-      text-shadow: 0 0 8px rgba(59, 232, 152, 0.45);
-    }
-
-    /* Physical tactile keycaps */
-    .hw-btn {
-      box-shadow:
-        0 4px 0 #9e9689,
-        0 6px 10px rgba(0, 0, 0, 0.22),
-        inset 0 1px 0 rgba(255, 255, 255, 0.8);
-      transition: transform 80ms ease, box-shadow 80ms ease, filter 120ms ease;
-    }
-    .hw-btn:hover:not(:disabled) { filter: brightness(1.03); }
-    .hw-btn:active:not(:disabled) {
-      transform: translateY(3px);
-      box-shadow:
-        0 1px 0 #9e9689,
-        0 2px 4px rgba(0, 0, 0, 0.2),
-        inset 0 1px 0 rgba(255, 255, 255, 0.6);
-    }
-    .hw-btn:disabled {
-      opacity: 0.48;
-      cursor: not-allowed;
-    }
-
-    .hw-btn-orange {
-      background: linear-gradient(180deg, #ff6c3b 0%, #f04d1a 100%);
-      box-shadow:
-        0 4px 0 #a32e0b,
-        0 6px 12px rgba(240, 77, 26, 0.35),
-        inset 0 1px 0 rgba(255, 210, 190, 0.7);
-    }
-    .hw-btn-orange:active:not(:disabled) {
-      transform: translateY(3px);
-      box-shadow:
-        0 1px 0 #a32e0b,
-        0 2px 4px rgba(240, 77, 26, 0.25),
-        inset 0 1px 0 rgba(255, 210, 190, 0.5);
-    }
-
-    .hw-btn-dark {
-      background: linear-gradient(180deg, #35322e 0%, #24211e 100%);
-      box-shadow:
-        0 4px 0 #11100e,
-        0 6px 10px rgba(0, 0, 0, 0.3),
-        inset 0 1px 0 rgba(255, 255, 255, 0.16);
-    }
-    .hw-btn-dark:active:not(:disabled) {
-      transform: translateY(3px);
-      box-shadow:
-        0 1px 0 #11100e,
-        0 2px 4px rgba(0, 0, 0, 0.25),
+        0 30px 70px rgba(0, 0, 0, 0.78),
+        0 6px 16px rgba(0, 0, 0, 0.5),
         inset 0 1px 0 rgba(255, 255, 255, 0.12);
     }
 
-    /* Perforated speaker grille */
-    .speaker-grille {
-      background-color: #c5beb0;
-      background-image: radial-gradient(#26231f 1.25px, transparent 1.35px);
-      background-size: 6px 6px;
-      box-shadow: inset 0 1px 3px rgba(0,0,0,0.28);
+    /* Brushed aluminum faceplate */
+    .chassis-faceplate {
+      background:
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.04) 0px, rgba(255,255,255,0.04) 1px, transparent 1px, transparent 3px),
+        linear-gradient(178deg, #eeeae0 0%, #dfd8ca 52%, #d2cab9 100%);
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.85),
+        inset 0 -3px 0 rgba(110, 100, 86, 0.5);
     }
 
-    /* Ruled manuscript paper sheet */
+    .bay-recessed {
+      background: #cfc8b9;
+      box-shadow:
+        inset 0 2px 5px rgba(0, 0, 0, 0.18),
+        0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    .vfd-screen {
+      background: radial-gradient(circle at 50% 25%, #1d1f19 0%, #0b0c09 100%);
+      box-shadow:
+        inset 0 4px 14px rgba(0, 0, 0, 0.92),
+        inset 0 0 0 1px rgba(255, 176, 32, 0.16),
+        0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+
+    .vfd-glow { text-shadow: 0 0 8px rgba(255, 176, 32, 0.5); }
+    .vfd-glow-green { text-shadow: 0 0 8px rgba(59, 232, 152, 0.5); }
+
+    /* Mechanical Piano-Key Transport Buttons */
+    .piano-key {
+      box-shadow:
+        0 6px 0 #8f8779,
+        0 9px 14px rgba(0, 0, 0, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      transition: transform 75ms ease, box-shadow 75ms ease, filter 120ms ease;
+    }
+    .piano-key:hover:not(:disabled) { filter: brightness(1.03); }
+    .piano-key:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow:
+        0 2px 0 #8f8779,
+        0 3px 6px rgba(0, 0, 0, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    }
+    .piano-key:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .piano-key-orange {
+      background: linear-gradient(180deg, #ff6c3b 0%, #ea4815 100%);
+      box-shadow:
+        0 6px 0 #992907,
+        0 9px 16px rgba(234, 72, 21, 0.38),
+        inset 0 1px 0 rgba(255, 215, 195, 0.75);
+    }
+    .piano-key-orange:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow:
+        0 2px 0 #992907,
+        0 3px 6px rgba(234, 72, 21, 0.25);
+    }
+
+    .piano-key-dark {
+      background: linear-gradient(180deg, #383430 0%, #211f1c 100%);
+      box-shadow:
+        0 6px 0 #0e0d0b,
+        0 9px 14px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    .piano-key-dark:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #0e0d0b, 0 3px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .hw-btn {
+      box-shadow: 0 3px 0 #9c9385, 0 4px 8px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.8);
+      transition: transform 75ms ease, box-shadow 75ms ease;
+    }
+    .hw-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #9c9385, inset 0 1px 0 rgba(255,255,255,0.6);
+    }
+    .hw-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .hw-btn-orange {
+      background: linear-gradient(180deg, #ff6c3b 0%, #ea4815 100%);
+      box-shadow: 0 3px 0 #992907, 0 4px 10px rgba(234,72,21,0.3), inset 0 1px 0 rgba(255,215,195,0.7);
+    }
+    .hw-btn-orange:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #992907;
+    }
+
+    /* Braun-style circular perforated speaker grille */
+    .speaker-grille-round {
+      background-color: #c7c0b2;
+      background-image: radial-gradient(#24211d 1.45px, transparent 1.6px);
+      background-size: 7px 7px;
+      box-shadow:
+        inset 0 3px 7px rgba(0,0,0,0.35),
+        0 1px 0 rgba(255,255,255,0.75);
+    }
+
+    /* Physical clipboard & ruled paper pad */
+    .clipboard-board {
+      background: linear-gradient(165deg, #4f3928 0%, #3a291c 100%);
+      box-shadow:
+        0 20px 45px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 220, 185, 0.16);
+    }
+    .clipboard-clip {
+      background: linear-gradient(180deg, #e2ddd3 0%, #aba396 55%, #7c756a 100%);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.9);
+    }
     .paper-sheet {
       background-color: #fcf9f0;
-      background-image: linear-gradient(to bottom, transparent 27px, rgba(130, 155, 190, 0.18) 28px);
-      background-size: 100% 28px;
-      box-shadow:
-        0 2px 6px rgba(0, 0, 0, 0.15),
-        inset 0 1px 0 #ffffff;
+      background-image: linear-gradient(to bottom, transparent 25px, rgba(125, 155, 195, 0.2) 26px);
+      background-size: 100% 26px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
     }
 
-    /* Corner hardware screw */
+    /* Smoked acrylic cassette rack */
+    .cassette-rack {
+      background: linear-gradient(180deg, #25221f 0%, #191714 100%);
+      box-shadow:
+        0 20px 45px rgba(0, 0, 0, 0.65),
+        inset 0 2px 8px rgba(0, 0, 0, 0.7),
+        0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Corner slotted screw */
     .screw-head {
-      width: 12px;
-      height: 12px;
+      width: 11px;
+      height: 11px;
       border-radius: 9999px;
-      background: radial-gradient(circle at 35% 35%, #d6d0c4, #8b8377);
-      box-shadow: inset 0 1px 2px rgba(0,0,0,0.45), 0 1px 0 rgba(255,255,255,0.7);
+      background: radial-gradient(circle at 35% 35%, #dad4c8, #877f73);
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.5), 0 1px 0 rgba(255,255,255,0.75);
       position: relative;
     }
     .screw-head::after {
@@ -157,11 +176,10 @@
       left: 2px;
       right: 2px;
       height: 1.5px;
-      background: #47423b;
-      transform: translateY(-50%) rotate(-32deg);
+      background: #3f3a33;
+      transform: translateY(-50%) rotate(-30deg);
     }
 
-    /* Tape reel spin animation */
     @keyframes reel-spin {
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
@@ -171,365 +189,262 @@
       transform-origin: center;
     }
 
-    /* Custom scrollbars */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #1e1c18; }
-    ::-webkit-scrollbar-thumb { background: #5a5347; border-radius: 3px; }
-    ::-webkit-scrollbar-thumb:hover { background: #786f60; }
+    ::-webkit-scrollbar-track { background: #181613; }
+    ::-webkit-scrollbar-thumb { background: #595246; border-radius: 3px; }
   </style>
 </head>
-<body class="text-[#1d1b18] min-h-screen antialiased py-4 sm:py-8 px-2 sm:px-5 selection:bg-[#f95724]/25 selection:text-[#1d1b18]">
+<body class="text-[#1d1b18] min-h-screen overflow-x-hidden antialiased py-3 sm:py-7 px-2 sm:px-6 selection:bg-[#f95724]/25">
   <!-- Toast Notification -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
 
-  <!-- Physical Hardware Chassis -->
-  <div class="max-w-6xl mx-auto chassis-body rounded-[26px] border border-[#b5ad9e] p-3.5 sm:p-6 relative">
-    <!-- Four Corner Machine Screws -->
-    <div class="screw-head absolute top-3 left-3"></div>
-    <div class="screw-head absolute top-3 right-3"></div>
-    <div class="screw-head absolute bottom-3 left-3"></div>
-    <div class="screw-head absolute bottom-3 right-3"></div>
+  <div class="max-w-6xl mx-auto space-y-6">
 
-    <!-- Top Silk-Screened Nameplate Bar -->
-    <header class="px-3 sm:px-4 pb-4 mb-5 border-b border-[#b9b0a0] flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-[#1e1c19] border border-[#403b34] flex items-center justify-center text-[#f95724] shadow-inner shrink-0">
-          <i data-lucide="disc-3" class="w-5 h-5"></i>
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="font-hw text-base sm:text-xl font-bold tracking-tight text-[#1a1815] uppercase">Gemini-Live // MK-II</h1>
-            <span class="font-vfd text-[10px] font-semibold tracking-widest uppercase px-2 py-0.5 rounded bg-[#1d1b18] text-[#ffb020]">Field Tape TTS</span>
-          </div>
-          <p class="font-vfd text-[11px] text-[#5c564d] tracking-wide truncate">PARALLEL DOCUMENT-TO-TAPE SYNTHESIZER • 24KHZ PCM / MP3</p>
-        </div>
-      </div>
+    <!-- =========================================================
+         HERO HARDWARE UNIT: GEMINI-LIVE // MK-II FIELD RECORDER
+         ========================================================= -->
+    <div class="rubber-bumper rounded-[28px] p-2 sm:p-2.5 border border-[#3c3730]">
+      <div class="chassis-faceplate rounded-[20px] p-3.5 sm:p-5 relative border border-[#b5ad9e]">
+        <!-- Corner Machine Screws -->
+        <div class="screw-head absolute top-2.5 left-2.5"></div>
+        <div class="screw-head absolute top-2.5 right-2.5"></div>
+        <div class="screw-head absolute bottom-2.5 left-2.5"></div>
+        <div class="screw-head absolute bottom-2.5 right-2.5"></div>
 
-      <div class="flex items-center gap-2 bg-[#c8c0b1] border border-[#aba292] px-3 py-1.5 rounded-lg shadow-inner">
-        <span class="w-2 h-2 rounded-full bg-[#16a34a] shadow-[0_0_6px_#16a34a]"></span>
-        <span class="font-vfd text-[10px] font-semibold uppercase tracking-wider text-[#26231e]">100% Client-Side • Key Stays Local</span>
-      </div>
-    </header>
-
-    <!-- Main Two-Bay Hardware Deck -->
-    <main class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <!-- LEFT BAY: Signal Matrix & Manuscript Paper Feed -->
-      <section class="lg:col-span-5 flex flex-col gap-5 min-w-0">
-
-        <!-- Module 1: Signal & Voice Matrix -->
-        <div class="bay-recessed rounded-2xl border border-[#b5ad9e] p-4 space-y-4">
-          <div class="flex items-center justify-between border-b border-[#bbb2a2] pb-2">
-            <span class="font-vfd text-[11px] font-bold uppercase tracking-widest text-[#3b362f] flex items-center gap-1.5">
-              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-[#f95724]"></i>
-              01 // Signal &amp; Voice Matrix
-            </span>
-            <span id="key-status-badge" class="font-vfd text-[10px] uppercase px-2 py-0.5 rounded bg-[#23201c] text-[#9e9689]">No key</span>
+        <!-- TOP BEZEL: Nameplate & Recessed API Key Cartridge Slot -->
+        <header class="px-2 sm:px-3 pb-3.5 mb-4 border-b border-[#b9b0a0] flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-lg bg-[#1c1a17] border border-[#3d3830] flex items-center justify-center text-[#f95724] shadow-inner shrink-0">
+              <i data-lucide="disc-3" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h1 class="font-hw text-base sm:text-lg font-bold tracking-tight text-[#1a1815] uppercase">Gemini-Live // MK-II</h1>
+                <span class="font-vfd text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-[#1d1b18] text-[#ffb020]">Live Audio</span>
+              </div>
+              <p class="font-vfd text-[10px] text-[#5c564d] tracking-wider uppercase truncate">24kHz PCM • Local Browser Synthesis • No Server</p>
+            </div>
           </div>
 
-          <!-- API Key Recessed Slot -->
-          <div>
-            <label for="api-key-input" class="block font-vfd text-[10px] font-semibold uppercase tracking-wider text-[#4a443c] mb-1.5">Gemini API Key Slot</label>
-            <div class="relative flex items-center">
+          <!-- Recessed Key Cartridge Slot on Top Bezel -->
+          <div class="flex flex-wrap items-center gap-2.5 bg-[#c9c2b3] border border-[#a89f90] rounded-xl px-2.5 py-1.5 shadow-inner">
+            <div class="flex items-center gap-1.5">
+              <span class="font-vfd text-[10px] font-bold uppercase text-[#3b362f]">API Key</span>
+              <span id="key-status-badge" class="font-vfd text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#23201c] text-[#9e9689]">No key</span>
+            </div>
+            <div class="relative flex items-center flex-1 min-w-[140px] sm:flex-initial">
               <input
                 id="api-key-input"
                 type="password"
                 autocomplete="off"
                 spellcheck="false"
                 placeholder="AIzaSy..."
-                class="w-full bg-[#181714] border border-[#423d35] focus:border-[#f95724] rounded-lg pl-3 pr-16 py-2 font-vfd text-xs text-[#ffb020] placeholder-[#686055] outline-none shadow-inner transition"
+                class="w-full sm:w-52 bg-[#161512] border border-[#423d35] focus:border-[#f95724] rounded-md pl-2.5 pr-12 py-1 font-vfd text-[11px] text-[#ffb020] placeholder-[#686055] outline-none"
               />
               <button
                 id="toggle-key-vis"
                 type="button"
-                class="absolute right-1.5 font-vfd text-[10px] uppercase tracking-wider text-[#c9c1b2] hover:text-white bg-[#2c2924] hover:bg-[#3a362f] px-2 py-1 rounded transition"
+                class="absolute right-1 font-vfd text-[9px] uppercase text-[#c9c1b2] hover:text-white bg-[#2c2924] px-1.5 py-0.5 rounded"
               >Show</button>
             </div>
-            <label class="mt-2 inline-flex items-center gap-2 text-[11px] text-[#4a443c] cursor-pointer select-none">
+            <label class="inline-flex items-center gap-1.5 text-[10px] font-vfd text-[#3b362f] cursor-pointer select-none" title="Remember key in localStorage (avoid on shared PCs)">
               <input id="remember-key-checkbox" type="checkbox" class="rounded border-[#8d8578] bg-[#ebe6dc] text-[#f95724] focus:ring-[#f95724]" />
-              <span>Remember key in this browser (avoid on shared PCs)</span>
+              <span>Save</span>
             </label>
           </div>
+        </header>
 
-          <!-- Model & Voice + Perforated Speaker Grille -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label for="model-select" class="block font-vfd text-[10px] font-semibold uppercase tracking-wider text-[#4a443c] mb-1.5">Oscillator / Model</label>
-              <select
-                id="model-select"
-                class="w-full bg-[#eae4d8] border border-[#9e9587] focus:border-[#f95724] rounded-lg px-2.5 py-2 text-xs font-medium text-[#1d1b18] outline-none shadow-sm"
-              >
-                <option value="gemini-2.5-flash-native-audio-preview-12-2025">2.5 Flash Native Audio (1M TPM)</option>
-                <option value="gemini-4-live">Gemini 4 Live (65k TPM)</option>
-                <option value="gemini-3.8-live">Gemini 3.8 Live (65k TPM)</option>
-                <option value="gemini-3.8-live-extended-thinking">3.8 Live Extended Thinking</option>
-                <option value="gemini-3.1-flash-live-preview">Gemini 3.1 Flash Live (65k TPM)</option>
-                <option value="custom">Custom Model ID...</option>
-              </select>
-            </div>
+        <!-- MAIN HARDWARE FACEPLATE: 3 Ergonomic Zones -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
 
-            <div>
-              <div class="flex items-center justify-between mb-1.5">
-                <label for="voice-select" class="font-vfd text-[10px] font-semibold uppercase tracking-wider text-[#4a443c]">Voice Cartridge</label>
-                <div class="flex items-center gap-1.5">
-                  <span id="speaker-led" class="w-2 h-2 rounded-full bg-[#5a5347] transition-all"></span>
+          <!-- ZONE A (Left): Circular Braun Speaker Grille & Voice/Model Controls -->
+          <div class="lg:col-span-4 bay-recessed rounded-2xl border border-[#b2a999] p-3.5 flex flex-col justify-between gap-3">
+            <div class="flex items-center gap-3.5">
+              <!-- Circular Speaker Grille -->
+              <div class="relative shrink-0">
+                <div class="w-20 h-20 rounded-full speaker-grille-round border-2 border-[#a39a8b] flex items-center justify-center">
+                  <div class="w-5 h-5 rounded-full bg-[#b5ad9e]/70 border border-[#8f8779] shadow-inner"></div>
+                </div>
+                <span id="speaker-led" class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#5a5347] border border-[#2a2723] transition-all" title="Speaker Active LED"></span>
+              </div>
+
+              <!-- Voice Cartridge + Preview -->
+              <div class="flex-1 min-w-0 space-y-2">
+                <div class="flex items-center justify-between gap-1">
+                  <label for="voice-select" class="font-vfd text-[10px] font-bold uppercase tracking-wider text-[#3b362f]">Voice</label>
                   <button
                     id="preview-voice-btn"
                     type="button"
-                    class="hw-btn inline-flex items-center gap-1 bg-[#ede8de] text-[#1d1b18] font-vfd text-[10px] font-bold uppercase px-2 py-0.5 rounded border border-[#a89f91]"
+                    class="hw-btn inline-flex items-center gap-1 bg-[#f0ebe1] text-[#1d1b18] font-vfd text-[10px] font-bold uppercase px-2 py-0.5 rounded border border-[#a89f91]"
                     title="Play a short sample of the selected voice"
                   >
                     <i data-lucide="volume-2" class="w-3 h-3 text-[#f95724]"></i>
                     <span id="preview-voice-label">Preview</span>
                   </button>
                 </div>
+                <select
+                  id="voice-select"
+                  class="w-full bg-[#ece6da] border border-[#9e9587] focus:border-[#f95724] rounded-lg px-2 py-1.5 text-xs font-medium text-[#1d1b18] outline-none shadow-sm"
+                >
+                  <option value="Kore">Kore (Balanced, clear)</option>
+                  <option value="Puck">Puck (Upbeat)</option>
+                  <option value="Charon">Charon (Deep, calm)</option>
+                  <option value="Fenrir">Fenrir (Expressive)</option>
+                  <option value="Aoede">Aoede (Warm)</option>
+                  <option value="Zephyr">Zephyr (Neutral)</option>
+                  <option value="Leda">Leda (Soft)</option>
+                  <option value="Orus">Orus (Crisp)</option>
+                  <option value="custom">Custom Voice Name...</option>
+                </select>
               </div>
+            </div>
+
+            <audio id="voice-sample-player" class="hidden"></audio>
+
+            <!-- Oscillator / Model Selector -->
+            <div class="space-y-2">
+              <div>
+                <label for="model-select" class="block font-vfd text-[10px] font-bold uppercase tracking-wider text-[#3b362f] mb-1">Model</label>
+                <select
+                  id="model-select"
+                  class="w-full bg-[#ece6da] border border-[#9e9587] focus:border-[#f95724] rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#1d1b18] outline-none shadow-sm"
+                >
+                  <option value="gemini-4-live" selected>Gemini 4 Live (65k TPM)</option>
+                  <option value="gemini-2.5-flash-native-audio-preview-12-2025">2.5 Flash Native Audio (1M TPM)</option>
+                  <option value="gemini-3.8-live">Gemini 3.8 Live (65k TPM)</option>
+                  <option value="gemini-3.8-live-extended-thinking">3.8 Live Extended Thinking</option>
+                  <option value="gemini-3.1-flash-live-preview">Gemini 3.1 Flash Live (65k TPM)</option>
+                  <option value="custom">Custom Model ID...</option>
+                </select>
+              </div>
+
+              <div id="custom-model-wrap" class="hidden">
+                <input id="custom-model-input" type="text" placeholder="Custom model ID (e.g. gemini-4-live)" class="w-full bg-[#ece6da] border border-[#9e9587] rounded-lg px-2.5 py-1 font-vfd text-xs text-[#1d1b18] outline-none" />
+              </div>
+              <div id="custom-voice-wrap" class="hidden">
+                <input id="custom-voice-input" type="text" placeholder="Custom voice name (e.g. Achernar)" class="w-full bg-[#ece6da] border border-[#9e9587] rounded-lg px-2.5 py-1 font-vfd text-xs text-[#1d1b18] outline-none" />
+              </div>
+
+              <!-- Local-only Voice Sample Builder (hidden once all 8 samples are embedded; open via ?builder=1) -->
+              <div id="sample-builder-bar" class="hidden bg-[#23201c] border border-[#403b33] rounded-lg p-2 flex flex-wrap items-center justify-between gap-1.5 text-[10px]">
+                <span id="sample-builder-status" class="font-vfd text-[#d4cbbd]">No baked-in samples</span>
+                <div class="flex items-center gap-1">
+                  <button id="generate-all-samples-btn" type="button" class="bg-[#38332c] hover:bg-[#49433a] text-[#f5efe6] font-vfd uppercase px-2 py-1 rounded border border-[#5c5448]">Gen 8</button>
+                  <button id="export-with-samples-btn" type="button" class="hidden bg-[#f95724] text-white font-vfd uppercase px-2 py-1 rounded">Save HTML</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ZONE B (Center): Smoked Acrylic Reel-to-Reel Tape Bay & VFD Screen -->
+          <div class="lg:col-span-5 vfd-screen rounded-2xl border border-[#34312b] p-4 flex flex-col justify-between gap-3">
+            <!-- Dual Magnetic Tape Reels + Tape Path -->
+            <div class="relative bg-[#151612] border border-[#2b2d25] rounded-xl px-4 py-3 flex items-center justify-between gap-2">
+              <svg id="tape-reel-left" class="w-12 h-12 sm:w-16 sm:h-16 shrink-0" viewBox="0 0 64 64" fill="none">
+                <circle cx="32" cy="32" r="29" stroke="#3c3a34" stroke-width="3.5" fill="#181815"/>
+                <circle cx="32" cy="32" r="21" stroke="#7d7668" stroke-width="2" stroke-dasharray="10 5"/>
+                <circle cx="32" cy="32" r="8" fill="#f95724"/>
+                <circle cx="32" cy="32" r="3" fill="#11120f"/>
+                <path d="M32 9 L32 21 M12 43.5 L22.5 37.5 M52 43.5 L41.5 37.5" stroke="#ded7c8" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+
+              <!-- Center Tape Bridge & Chrome Head -->
+              <div class="flex-1 flex flex-col items-center gap-1.5 px-1">
+                <div class="w-full h-[2px] bg-[#6e5235]"></div>
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-[#8f8779] border border-[#4a453d]"></span>
+                  <div class="px-2 py-0.5 rounded bg-[#272923] border border-[#3e4037] font-vfd text-[9px] uppercase tracking-widest text-[#a39b8e]">24 kHz</div>
+                  <span class="w-2 h-2 rounded-full bg-[#8f8779] border border-[#4a453d]"></span>
+                </div>
+                <div class="w-full h-[2px] bg-[#6e5235]"></div>
+              </div>
+
+              <svg id="tape-reel-right" class="w-12 h-12 sm:w-16 sm:h-16 shrink-0" viewBox="0 0 64 64" fill="none">
+                <circle cx="32" cy="32" r="29" stroke="#3c3a34" stroke-width="3.5" fill="#181815"/>
+                <circle cx="32" cy="32" r="21" stroke="#7d7668" stroke-width="2" stroke-dasharray="10 5"/>
+                <circle cx="32" cy="32" r="8" fill="#f95724"/>
+                <circle cx="32" cy="32" r="3" fill="#11120f"/>
+                <path d="M32 9 L32 21 M12 43.5 L22.5 37.5 M52 43.5 L41.5 37.5" stroke="#ded7c8" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+
+            <!-- Glowing VFD Status & Progress -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span id="pipeline-status-text" class="font-vfd text-xs sm:text-sm font-semibold text-[#ffb020] vfd-glow truncate">Ready to synthesize</span>
+                <span id="pipeline-progress-text" class="font-vfd text-xs text-[#3be898] vfd-glow-green shrink-0">0 / 0 chunks (0%)</span>
+              </div>
+              <div id="pipeline-eta-text" class="font-vfd text-[11px] text-[#9c9586]">Est. generation (3x): ~0:00</div>
+              <div class="w-full h-2.5 bg-[#090a08] rounded border border-[#2b2d26] overflow-hidden p-0.5">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-[#f95724] via-[#ffb020] to-[#3be898] rounded-sm transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- Master Output Scrubber -->
+            <div class="bg-[#161713] border border-[#2c2e27] rounded-xl p-2.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span id="master-audio-meta" class="font-vfd text-[10px] text-[#d6cfc2] truncate">Complete 1 or more chunks to stitch audio</span>
+              </div>
+              <audio id="master-audio-player" controls class="w-full h-8 rounded"></audio>
+            </div>
+          </div>
+
+          <!-- ZONE C (Right): Export & Prompt Firmware Hatch -->
+          <div class="lg:col-span-3 bay-recessed rounded-2xl border border-[#b2a999] p-3.5 flex flex-col justify-between gap-3">
+            <!-- Master Export -->
+            <div class="space-y-2">
+              <div class="font-vfd text-[10px] font-bold uppercase tracking-wider text-[#3b362f]">Export</div>
               <select
-                id="voice-select"
-                class="w-full bg-[#eae4d8] border border-[#9e9587] focus:border-[#f95724] rounded-lg px-2.5 py-2 text-xs font-medium text-[#1d1b18] outline-none shadow-sm"
+                id="download-format-select"
+                class="w-full bg-[#181714] border border-[#423d35] rounded-lg px-2.5 py-1.5 font-vfd text-[11px] text-[#ffb020] outline-none focus:border-[#f95724]"
               >
-                <option value="Kore">Kore (Balanced, clear)</option>
-                <option value="Puck">Puck (Upbeat)</option>
-                <option value="Charon">Charon (Deep, calm)</option>
-                <option value="Fenrir">Fenrir (Expressive)</option>
-                <option value="Aoede">Aoede (Warm)</option>
-                <option value="Zephyr">Zephyr (Neutral)</option>
-                <option value="Leda">Leda (Soft)</option>
-                <option value="Orus">Orus (Crisp)</option>
-                <option value="custom">Custom Voice Name...</option>
+                <option value="mp3-64">MP3 64 kbps (~6x smaller)</option>
+                <option value="mp3-128">MP3 128 kbps (HQ)</option>
+                <option value="wav">WAV Uncompressed</option>
               </select>
-            </div>
-          </div>
-
-          <!-- Decorative Hardware Speaker Grille Strip -->
-          <div class="speaker-grille h-4 rounded-md border border-[#9b9385]" aria-hidden="true"></div>
-
-          <audio id="voice-sample-player" class="hidden"></audio>
-
-          <!-- Local-only Voice Sample Builder (auto-hidden when all 8 samples are embedded; open with ?builder=1) -->
-          <div id="sample-builder-bar" class="hidden bg-[#23201c] border border-[#403b33] rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-            <span id="sample-builder-status" class="font-vfd text-[#d4cbbd]">No baked-in voice samples detected</span>
-            <div class="flex items-center gap-1.5">
               <button
-                id="generate-all-samples-btn"
+                id="download-master-btn"
                 type="button"
-                class="bg-[#38332c] hover:bg-[#49433a] text-[#f5efe6] font-vfd text-[10px] uppercase px-2.5 py-1 rounded border border-[#5c5448] transition"
-              >Generate All 8 Samples</button>
-              <button
-                id="export-with-samples-btn"
-                type="button"
-                class="hidden bg-[#f95724] hover:bg-[#ff6c3b] text-white font-vfd text-[10px] uppercase px-2.5 py-1 rounded transition"
-              >Save HTML w/ Samples</button>
+                disabled
+                class="hw-btn-orange w-full inline-flex items-center justify-center gap-1.5 text-white font-vfd text-[11px] font-bold uppercase px-3 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span id="download-btn-label">Download .MP3</span>
+              </button>
             </div>
-          </div>
 
-          <div id="custom-model-wrap" class="hidden">
-            <label for="custom-model-input" class="block font-vfd text-[10px] font-semibold uppercase text-[#4a443c] mb-1">Custom Model ID</label>
-            <input id="custom-model-input" type="text" placeholder="e.g. gemini-4-live" class="w-full bg-[#eae4d8] border border-[#9e9587] rounded-lg px-3 py-1.5 font-vfd text-xs text-[#1d1b18] outline-none focus:border-[#f95724]" />
-          </div>
-
-          <div id="custom-voice-wrap" class="hidden">
-            <label for="custom-voice-input" class="block font-vfd text-[10px] font-semibold uppercase text-[#4a443c] mb-1">Custom Voice Name</label>
-            <input id="custom-voice-input" type="text" placeholder="e.g. Achernar" class="w-full bg-[#eae4d8] border border-[#9e9587] rounded-lg px-3 py-1.5 font-vfd text-xs text-[#1d1b18] outline-none focus:border-[#f95724]" />
-          </div>
-
-          <!-- Verbatim Reader Instruction -->
-          <div>
-            <div class="flex items-center justify-between mb-1">
-              <label for="system-prompt-input" class="font-vfd text-[10px] font-semibold uppercase tracking-wider text-[#4a443c]">Prompt Firmware</label>
-              <button id="reset-prompt-btn" type="button" class="font-vfd text-[10px] uppercase text-[#c44218] hover:underline">Reset</button>
+            <!-- Calibration / Prompt Firmware -->
+            <div class="pt-2 border-t border-[#b8af9f] space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label for="system-prompt-input" class="font-vfd text-[10px] font-bold uppercase tracking-wider text-[#3b362f]">Instruction</label>
+                <button id="reset-prompt-btn" type="button" class="font-vfd text-[10px] uppercase text-[#c44218] hover:underline">Reset</button>
+              </div>
+              <textarea
+                id="system-prompt-input"
+                rows="3"
+                class="w-full bg-[#ece6da] border border-[#9e9587] focus:border-[#f95724] rounded-lg px-2 py-1.5 text-[11px] text-[#26231e] outline-none resize-y leading-snug"
+              ></textarea>
             </div>
-            <textarea
-              id="system-prompt-input"
-              rows="2"
-              class="w-full bg-[#eae4d8] border border-[#9e9587] focus:border-[#f95724] rounded-lg px-2.5 py-1.5 text-xs text-[#26231e] outline-none resize-y"
-            ></textarea>
           </div>
         </div>
 
-        <!-- Module 2: Manuscript Paper Feed -->
-        <div class="bay-recessed rounded-2xl border border-[#b5ad9e] p-4 space-y-3.5">
-          <div class="flex items-center justify-between border-b border-[#bbb2a2] pb-2">
-            <span class="font-vfd text-[11px] font-bold uppercase tracking-widest text-[#3b362f] flex items-center gap-1.5">
-              <i data-lucide="file-text" class="w-3.5 h-3.5 text-[#f95724]"></i>
-              02 // Manuscript Paper Feed
-            </span>
-            <button id="clear-text-btn" type="button" class="font-vfd text-[10px] uppercase text-[#6e6659] hover:text-[#dc2626] transition">Eject / Clear</button>
-          </div>
-
-          <!-- Physical Feed Slot Dropzone -->
-          <div
-            id="drop-zone"
-            class="border-2 border-dashed border-[#968e7f] hover:border-[#f95724] bg-[#ded7c9] rounded-xl p-3.5 text-center cursor-pointer transition group"
-          >
-            <input id="file-input" type="file" accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown" class="hidden" />
-            <div class="flex flex-col items-center gap-1">
-              <i data-lucide="upload-cloud" class="w-5 h-5 text-[#5c554a] group-hover:text-[#f95724] transition"></i>
-              <p class="text-xs font-semibold text-[#2d2924]">Insert PDF, TXT, or Markdown sheet, or <span class="text-[#d44415] underline">browse</span></p>
-              <p id="file-meta-text" class="font-vfd text-[10px] text-[#665f54]">Parsed locally in browser via PDF.js</p>
-            </div>
-          </div>
-
-          <!-- PDF Page Range -->
-          <div id="pdf-options" class="hidden bg-[#24211d] border border-[#3d3830] rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#e8e1d5]">
-            <span class="font-vfd text-[11px] text-[#ffb020] truncate max-w-[180px]" id="pdf-page-count-label">PDF loaded</span>
-            <div class="flex items-center gap-1.5">
-              <label class="font-vfd text-[10px] uppercase text-[#a39b8e]">Pages</label>
-              <input id="pdf-start-page" type="number" min="1" value="1" class="w-12 bg-[#141210] border border-[#4a443b] rounded px-1.5 py-0.5 text-center font-vfd text-xs text-[#ffb020]" />
-              <span class="font-vfd text-[10px] text-[#787064]">to</span>
-              <input id="pdf-end-page" type="number" min="1" value="1" class="w-12 bg-[#141210] border border-[#4a443b] rounded px-1.5 py-0.5 text-center font-vfd text-xs text-[#ffb020]" />
-              <button id="extract-pdf-btn" type="button" class="bg-[#f95724] hover:bg-[#ff6c3b] text-white font-vfd text-[10px] uppercase px-2.5 py-1 rounded font-semibold transition">Load</button>
-            </div>
-          </div>
-
-          <!-- Ruled Paper Sheet Textarea -->
-          <div class="relative">
-            <div class="h-2 bg-[#2a2723] rounded-t-md mx-1 border-b border-[#111]"></div>
-            <textarea
-              id="source-text-input"
-              rows="6"
-              placeholder="Paste manuscript text or insert a PDF above..."
-              class="paper-sheet w-full border border-[#b8b0a0] border-t-0 focus:border-[#f95724] rounded-b-lg p-3 text-xs sm:text-sm text-[#1d1b18] placeholder-[#8c8476] outline-none resize-y leading-[28px]"
-            ></textarea>
-          </div>
-
-          <!-- Mechanical Dial Parameters -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
-            <div>
-              <label for="chunk-size-input" class="block font-vfd text-[10px] uppercase text-[#4a443c] mb-1">Max Chars</label>
-              <input id="chunk-size-input" type="number" min="150" max="2500" step="50" value="600" class="w-full bg-[#1b1916] border border-[#474139] rounded-lg px-2 py-1.5 font-vfd text-xs text-[#ffb020] outline-none focus:border-[#f95724]" />
-            </div>
-            <div>
-              <label for="workers-select" class="block font-vfd text-[10px] uppercase text-[#4a443c] mb-1">Parallel</label>
-              <select id="workers-select" class="w-full bg-[#1b1916] border border-[#474139] rounded-lg px-2 py-1.5 font-vfd text-xs text-[#3be898] outline-none focus:border-[#f95724]">
-                <option value="1">1x Serial</option>
-                <option value="2">2x</option>
-                <option value="3" selected>3x Fast</option>
-                <option value="4">4x</option>
-                <option value="5">5x</option>
-                <option value="6">6x Max</option>
-              </select>
-            </div>
-            <div>
-              <label for="delay-ms-input" class="block font-vfd text-[10px] uppercase text-[#4a443c] mb-1">Delay (ms)</label>
-              <input id="delay-ms-input" type="number" min="0" max="10000" step="100" value="250" class="w-full bg-[#1b1916] border border-[#474139] rounded-lg px-2 py-1.5 font-vfd text-xs text-[#ffb020] outline-none focus:border-[#f95724]" />
-            </div>
-            <div>
-              <label for="silence-gap-input" class="block font-vfd text-[10px] uppercase text-[#4a443c] mb-1">Pause (ms)</label>
-              <input id="silence-gap-input" type="number" min="0" max="2000" step="50" value="250" class="w-full bg-[#1b1916] border border-[#474139] rounded-lg px-2 py-1.5 font-vfd text-xs text-[#ffb020] outline-none focus:border-[#f95724]" />
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <div id="chunk-summary" class="font-vfd text-[11px] text-[#3b362f]">0 chunks • ~0:00 audio</div>
-            <button
-              id="rechunk-btn"
-              type="button"
-              class="hw-btn inline-flex items-center gap-1.5 bg-[#eae4d8] text-[#1d1b18] font-vfd text-[10px] font-bold uppercase px-3 py-1.5 rounded-lg border border-[#a89f91]"
-            >
-              <i data-lucide="scissors" class="w-3.5 h-3.5 text-[#f95724]"></i>
-              Re-Split
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- RIGHT BAY: Tape Deck, VFD Display, Transport & Magnetic Track Queue -->
-      <section class="lg:col-span-7 flex flex-col gap-5 min-w-0">
-
-        <!-- Module 3: Tape Deck & Transport Console -->
-        <div class="bay-recessed rounded-2xl border border-[#b5ad9e] p-4 space-y-4">
-          <div class="flex items-center justify-between border-b border-[#bbb2a2] pb-2">
-            <span class="font-vfd text-[11px] font-bold uppercase tracking-widest text-[#3b362f] flex items-center gap-1.5">
-              <i data-lucide="cassette-tape" class="w-3.5 h-3.5 text-[#f95724]"></i>
-              03 // Tape Deck &amp; Transport
-            </span>
-            <span class="font-vfd text-[10px] uppercase tracking-wider text-[#5c564d]">24kHz • 16-Bit Mono</span>
-          </div>
-
-          <!-- Smoked Acrylic Reel-to-Reel + VFD Telemetry Display -->
-          <div class="vfd-screen rounded-2xl p-4 border border-[#2f2c26] space-y-3.5">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <!-- Dual Magnetic Tape Reels -->
-              <div class="flex items-center justify-center gap-4 bg-[#171814] border border-[#2b2d26] rounded-xl px-4 py-2.5 shrink-0">
-                <svg id="tape-reel-left" class="w-12 h-12 text-[#d6cfc2]" viewBox="0 0 64 64" fill="none">
-                  <circle cx="32" cy="32" r="28" stroke="#3c3a34" stroke-width="4" fill="#181815"/>
-                  <circle cx="32" cy="32" r="19" stroke="#7d7668" stroke-width="2" stroke-dasharray="10 6"/>
-                  <circle cx="32" cy="32" r="7" fill="#f95724"/>
-                  <circle cx="32" cy="32" r="3" fill="#11120f"/>
-                  <path d="M32 10 L32 21 M13 43 L23 37 M51 43 L41 37" stroke="#c8c0b1" stroke-width="2.5" stroke-linecap="round"/>
-                </svg>
-                <div class="h-1 w-8 bg-[#3a362e] rounded-full overflow-hidden">
-                  <div class="h-full w-1/2 bg-[#ffb020]/50"></div>
-                </div>
-                <svg id="tape-reel-right" class="w-12 h-12 text-[#d6cfc2]" viewBox="0 0 64 64" fill="none">
-                  <circle cx="32" cy="32" r="28" stroke="#3c3a34" stroke-width="4" fill="#181815"/>
-                  <circle cx="32" cy="32" r="19" stroke="#7d7668" stroke-width="2" stroke-dasharray="10 6"/>
-                  <circle cx="32" cy="32" r="7" fill="#f95724"/>
-                  <circle cx="32" cy="32" r="3" fill="#11120f"/>
-                  <path d="M32 10 L32 21 M13 43 L23 37 M51 43 L41 37" stroke="#c8c0b1" stroke-width="2.5" stroke-linecap="round"/>
-                </svg>
-              </div>
-
-              <!-- Glowing VFD Readouts -->
-              <div class="flex-1 min-w-0 space-y-1.5">
-                <div class="flex items-center justify-between gap-2">
-                  <span id="pipeline-status-text" class="font-vfd text-xs sm:text-sm font-semibold text-[#ffb020] vfd-glow truncate">Ready to synthesize</span>
-                  <span id="pipeline-progress-text" class="font-vfd text-xs text-[#3be898] vfd-glow-green shrink-0">0 / 0 chunks (0%)</span>
-                </div>
-                <div id="pipeline-eta-text" class="font-vfd text-[11px] text-[#9c9586]">Est. generation (3x): ~0:00</div>
-                <!-- Segmented VFD Progress Meter -->
-                <div class="w-full h-2.5 bg-[#090a08] rounded border border-[#2b2d26] overflow-hidden p-0.5">
-                  <div id="progress-bar" class="h-full bg-gradient-to-r from-[#f95724] via-[#ffb020] to-[#3be898] rounded-sm transition-all duration-300" style="width: 0%"></div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Master Tape Playback Bar -->
-            <div class="bg-[#181915] border border-[#2e3029] rounded-xl p-3 space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <div class="font-vfd text-[10px] uppercase tracking-widest text-[#8c8577]">Master Output Tape</div>
-                  <div id="master-audio-meta" class="font-vfd text-xs text-[#e3dccf]">Complete 1 or more chunks to stitch audio</div>
-                </div>
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <select
-                    id="download-format-select"
-                    class="bg-[#10110e] border border-[#3e4038] rounded-lg px-2 py-1.5 font-vfd text-[11px] text-[#ffb020] outline-none focus:border-[#f95724]"
-                  >
-                    <option value="mp3-64">MP3 64 kbps (~6x smaller)</option>
-                    <option value="mp3-128">MP3 128 kbps (HQ)</option>
-                    <option value="wav">WAV Uncompressed</option>
-                  </select>
-                  <button
-                    id="download-master-btn"
-                    type="button"
-                    disabled
-                    class="hw-btn-orange inline-flex items-center gap-1.5 text-white font-vfd text-[11px] font-bold uppercase px-3 py-1.5 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed"
-                  >
-                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                    <span id="download-btn-label">Download .MP3</span>
-                  </button>
-                </div>
-              </div>
-              <audio id="master-audio-player" controls class="w-full h-9 rounded-lg"></audio>
-            </div>
-          </div>
-
-          <!-- Tactile Hardware Transport Keys -->
-          <div class="flex flex-wrap items-center gap-2.5 pt-0.5">
+        <!-- BOTTOM EDGE: Full-Width Mechanical Piano-Key Transport + Parameter Dials -->
+        <div class="mt-4 pt-4 border-t border-[#b9b0a0] flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <!-- Piano-Key Cassette Transport -->
+          <div class="flex flex-wrap items-center gap-2.5">
             <button
               id="start-btn"
               type="button"
-              class="hw-btn-orange inline-flex items-center gap-2 text-white font-vfd text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-xl"
+              class="piano-key-orange inline-flex items-center gap-2 text-white font-vfd text-xs font-bold uppercase tracking-wider px-5 py-3 rounded-xl"
             >
-              <i data-lucide="play" class="w-4 h-4"></i>
+              <span class="w-2.5 h-2.5 rounded-full bg-white/90"></span>
               Start TTS
             </button>
             <button
               id="pause-btn"
               type="button"
               disabled
-              class="hw-btn inline-flex items-center gap-1.5 bg-[#ece6da] text-[#1d1b18] font-vfd text-xs font-bold uppercase tracking-wider px-3.5 py-2.5 rounded-xl border border-[#a89f91]"
+              class="piano-key inline-flex items-center gap-1.5 bg-[#f0ebe1] text-[#1d1b18] font-vfd text-xs font-bold uppercase tracking-wider px-4 py-3 rounded-xl border border-[#a89f91]"
             >
               <i data-lucide="pause" class="w-4 h-4"></i>
               Pause
@@ -538,7 +453,7 @@
               id="stop-btn"
               type="button"
               disabled
-              class="hw-btn-dark inline-flex items-center gap-1.5 text-[#f0ebe1] font-vfd text-xs font-bold uppercase tracking-wider px-3.5 py-2.5 rounded-xl"
+              class="piano-key-dark inline-flex items-center gap-1.5 text-[#f0ebe1] font-vfd text-xs font-bold uppercase tracking-wider px-4 py-3 rounded-xl"
             >
               <i data-lucide="square" class="w-3.5 h-3.5 text-[#f95724]"></i>
               Stop
@@ -546,31 +461,123 @@
             <button
               id="retry-failed-btn"
               type="button"
-              class="hidden hw-btn inline-flex items-center gap-1.5 bg-[#fef3c7] text-[#92400e] font-vfd text-xs font-bold uppercase tracking-wider px-3.5 py-2.5 rounded-xl border border-[#d97706]/40"
+              class="hidden piano-key inline-flex items-center gap-1.5 bg-[#fef3c7] text-[#92400e] font-vfd text-xs font-bold uppercase tracking-wider px-4 py-3 rounded-xl border border-[#d97706]/50"
             >
               <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
               Retry Failed
             </button>
           </div>
+
+          <!-- Parameter Controls -->
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-end gap-2 bg-[#c8c0b1] border border-[#a89f90] rounded-xl p-2 shadow-inner w-full lg:w-auto">
+            <div class="sm:w-20">
+              <label for="chunk-size-input" class="block font-vfd text-[9px] font-bold uppercase text-[#3b362f] mb-0.5">Max Chars</label>
+              <input id="chunk-size-input" type="number" min="150" max="2500" step="50" value="600" class="w-full bg-[#181714] border border-[#423d35] rounded px-2 py-1 font-vfd text-xs text-[#ffb020] outline-none" />
+            </div>
+            <div class="sm:w-24">
+              <label for="workers-select" class="block font-vfd text-[9px] font-bold uppercase text-[#3b362f] mb-0.5">Parallel</label>
+              <select id="workers-select" class="w-full bg-[#181714] border border-[#423d35] rounded px-1.5 py-1 font-vfd text-xs text-[#3be898] outline-none">
+                <option value="1">1x Serial</option>
+                <option value="2">2x</option>
+                <option value="3" selected>3x Fast</option>
+                <option value="4">4x</option>
+                <option value="5">5x</option>
+                <option value="6">6x Max</option>
+              </select>
+            </div>
+            <div class="sm:w-20">
+              <label for="delay-ms-input" class="block font-vfd text-[9px] font-bold uppercase text-[#3b362f] mb-0.5">Delay ms</label>
+              <input id="delay-ms-input" type="number" min="0" max="10000" step="100" value="250" class="w-full bg-[#181714] border border-[#423d35] rounded px-2 py-1 font-vfd text-xs text-[#ffb020] outline-none" />
+            </div>
+            <div class="sm:w-20">
+              <label for="silence-gap-input" class="block font-vfd text-[9px] font-bold uppercase text-[#3b362f] mb-0.5">Pause ms</label>
+              <input id="silence-gap-input" type="number" min="0" max="2000" step="50" value="250" class="w-full bg-[#181714] border border-[#423d35] rounded px-2 py-1 font-vfd text-xs text-[#ffb020] outline-none" />
+            </div>
+            <button
+              id="rechunk-btn"
+              type="button"
+              class="col-span-2 sm:col-span-1 hw-btn inline-flex items-center justify-center gap-1 bg-[#f0ebe1] text-[#1d1b18] font-vfd text-[10px] font-bold uppercase px-2.5 py-1.5 rounded border border-[#9e9587]"
+            >
+              <i data-lucide="scissors" class="w-3 h-3 text-[#f95724]"></i>
+              Split
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         STUDIO DESK PROPS BELOW THE DECK:
+         Left: Brass-Clipped Manuscript Clipboard
+         Right: Smoked-Acrylic Queue
+         ========================================================= -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT DESK PROP: Physical Manuscript Clipboard -->
+      <section class="lg:col-span-6 clipboard-board rounded-2xl p-3.5 sm:p-4 pt-6 border border-[#5e4431] relative lg:-rotate-[0.35deg]">
+        <!-- Metallic Spring Clip -->
+        <div class="clipboard-clip w-32 h-5 rounded-b-lg mx-auto -mt-8 mb-3 flex items-center justify-center border border-[#736c61]">
+          <div class="w-16 h-1.5 rounded-full bg-[#4a443c]/60"></div>
         </div>
 
-        <!-- Module 4: Magnetic Track Queue -->
-        <div class="bay-recessed rounded-2xl border border-[#b5ad9e] p-4 flex-1 flex flex-col min-h-[320px]">
-          <div class="flex items-center justify-between border-b border-[#bbb2a2] pb-2 mb-3">
-            <span class="font-vfd text-[11px] font-bold uppercase tracking-widest text-[#3b362f] flex items-center gap-1.5">
-              <i data-lucide="list-music" class="w-3.5 h-3.5 text-[#f95724]"></i>
-              04 // Magnetic Track Queue
-            </span>
-            <span class="font-vfd text-[10px] uppercase text-[#5c564d]">Fresh Socket / Track • Stitched in Order</span>
+        <!-- Ivory Paper Sheet -->
+        <div class="paper-sheet rounded-lg p-3.5 sm:p-4 border border-[#d6cebd] space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#d9d0be] pb-2">
+            <div id="chunk-summary" class="font-vfd text-[11px] text-[#5c554a]">0 tracks • ~0:00 audio</div>
+            <button id="clear-text-btn" type="button" class="font-vfd text-[10px] uppercase text-[#7a7164] hover:text-[#dc2626] transition">Clear</button>
           </div>
 
-          <div id="chunk-list" class="space-y-2.5 overflow-y-auto max-h-[520px] pr-1 flex-1">
-            <div class="text-center py-12 font-vfd text-xs text-[#6e6659]">NO TRACKS LOADED // INSERT PDF OR TEXT ON LEFT</div>
+          <!-- PDF / TXT Drop Zone -->
+          <div
+            id="drop-zone"
+            class="border border-dashed border-[#a69d8c] hover:border-[#f95724] bg-[#f4efe3] rounded-lg p-2.5 text-center cursor-pointer transition group"
+          >
+            <input id="file-input" type="file" accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown" class="hidden" />
+            <div class="flex flex-wrap items-center justify-center gap-2 text-xs">
+              <i data-lucide="upload-cloud" class="w-4 h-4 text-[#6e6659] group-hover:text-[#f95724] transition"></i>
+              <span class="font-medium text-[#2d2924]">Drop PDF, TXT, or MD here, or <span class="text-[#d44415] underline">browse</span></span>
+              <span id="file-meta-text" class="font-vfd text-[10px] text-[#7a7164]">(Local PDF.js)</span>
+            </div>
           </div>
+
+          <!-- PDF Page Range -->
+          <div id="pdf-options" class="hidden bg-[#24211d] border border-[#3d3830] rounded-lg p-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#e8e1d5]">
+            <span class="font-vfd text-[10px] text-[#ffb020] truncate max-w-[180px]" id="pdf-page-count-label">PDF loaded</span>
+            <div class="flex items-center gap-1.5">
+              <label class="font-vfd text-[10px] uppercase text-[#a39b8e]">Pages</label>
+              <input id="pdf-start-page" type="number" min="1" value="1" class="w-12 bg-[#141210] border border-[#4a443b] rounded px-1.5 py-0.5 text-center font-vfd text-xs text-[#ffb020]" />
+              <span class="font-vfd text-[10px] text-[#787064]">to</span>
+              <input id="pdf-end-page" type="number" min="1" value="1" class="w-12 bg-[#141210] border border-[#4a443b] rounded px-1.5 py-0.5 text-center font-vfd text-xs text-[#ffb020]" />
+              <button id="extract-pdf-btn" type="button" class="bg-[#f95724] hover:bg-[#ff6c3b] text-white font-vfd text-[10px] uppercase px-2.5 py-1 rounded font-semibold">Load</button>
+            </div>
+          </div>
+
+          <!-- Ruled Paper Textarea -->
+          <textarea
+            id="source-text-input"
+            rows="9"
+            placeholder="Paste manuscript text or drop a PDF above..."
+            class="w-full bg-transparent text-xs sm:text-sm text-[#1d1b18] placeholder-[#948b7c] outline-none resize-y leading-[26px]"
+          ></textarea>
         </div>
-
       </section>
-    </main>
+
+      <!-- RIGHT DESK PROP: Smoked-Acrylic Queue -->
+      <section class="lg:col-span-6 cassette-rack rounded-2xl p-4 border border-[#38332c] flex flex-col min-h-[370px] lg:rotate-[0.25deg]">
+        <div class="flex items-center justify-between border-b border-[#34302a] pb-2.5 mb-3">
+          <span class="font-vfd text-[11px] font-bold uppercase tracking-widest text-[#e5decb] flex items-center gap-2">
+            <i data-lucide="cassette-tape" class="w-4 h-4 text-[#f95724]"></i>
+            Queue
+          </span>
+          <span class="font-vfd text-[10px] uppercase text-[#8c8477]">Stitched in Order</span>
+        </div>
+
+        <div id="chunk-list" class="space-y-2.5 overflow-y-auto max-h-[430px] pr-1 flex-1">
+          <div class="text-center py-14 font-vfd text-xs text-[#7a7265]">No tracks yet. Paste text or drop a PDF.</div>
+        </div>
+      </section>
+
+    </div>
   </div>
 
   <script>
@@ -1338,7 +1345,7 @@
       function renderChunks() {
         if (state.chunks.length === 0) {
           el.chunkList.innerHTML =
-            '<div class="text-center py-12 font-vfd text-xs text-[#6e6659]">NO TRACKS LOADED // INSERT PDF OR TEXT ON LEFT</div>';
+            '<div class="text-center py-12 font-vfd text-xs text-[#6e6659]">No tracks yet. Paste text or drop a PDF.</div>';
           return;
         }
 
@@ -1606,7 +1613,7 @@
 
         const chunkListEl = clone.querySelector('#chunk-list');
         if (chunkListEl) {
-          chunkListEl.innerHTML = '<div class="text-center py-12 font-vfd text-xs text-[#6e6659]">NO TRACKS LOADED // INSERT PDF OR TEXT ON LEFT</div>';
+          chunkListEl.innerHTML = '<div class="text-center py-12 font-vfd text-xs text-[#6e6659]">No tracks yet. Paste text or drop a PDF.</div>';
         }
 
         const masterPlayer = clone.querySelector('#master-audio-player');
