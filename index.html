@@ -590,7 +590,7 @@
       }
 
       const DEFAULT_SYSTEM_PROMPT =
-        'You are a literal text-to-speech reader. Read the user\'s text aloud verbatim, word-for-word, in a natural clear voice. Do not add greetings, commentary, summaries, or extra words.';
+        'You are a literal text-to-speech reader. Read the entire user text aloud verbatim, word-for-word, from start to finish without stopping early, skipping parts, or adding greetings, commentary, summaries, or extra words.';
 
       const SAMPLE_TEXT =
         'Welcome to Gemini Live TTS Studio. This tool splits long documents and PDFs into clean, sentence-aware chunks and streams them in parallel directly from your browser to Google\'s Gemini Live API.\n\nBecause each chunk opens a fresh WebSocket connection and closes immediately after the turn completes, your conversation history never piles up and your tokens-per-minute quota stays low. Once synthesized, all audio chunks are stitched together in order and can be downloaded as a compact MP3.';
@@ -1080,13 +1080,25 @@
           let transcript = '';
           let settled = false;
           let setupDone = false;
+          let turnComplete = false;
+          let msgQueue = Promise.resolve();
 
-          const timeoutId = setTimeout(() => {
-            finishErr('Timed out waiting for Live API response (90s).');
-          }, 90000);
+          let inactivityTimer = null;
+          const resetInactivityTimer = () => {
+            if (inactivityTimer) clearTimeout(inactivityTimer);
+            inactivityTimer = setTimeout(() => {
+              finishErr('Timed out waiting for Live API response (45s inactivity).');
+            }, 45000);
+          };
+          resetInactivityTimer();
+
+          const maxTimeoutId = setTimeout(() => {
+            finishErr('Timed out waiting for Live API response (180s max).');
+          }, 180000);
 
           const cleanup = () => {
-            clearTimeout(timeoutId);
+            if (inactivityTimer) clearTimeout(inactivityTimer);
+            clearTimeout(maxTimeoutId);
             state.activeSockets.delete(ws);
             try { ws.close(); } catch (_) {}
           };
@@ -1100,7 +1112,30 @@
               reject(new Error('Model completed turn with 0 bytes of audio.'));
               return;
             }
-            resolve({ pcmBytes: combined, transcript: transcript.trim() });
+
+            const cleanTranscript = transcript.trim();
+            const cleanTextLen = text.trim().length;
+            const actualSec = combined.length / (24000 * 2);
+            const expectedSec = estimateAudioSecondsFromText(text);
+
+            if (cleanTextLen >= 100) {
+              const severelyShortAudio = actualSec < Math.min(10, expectedSec * 0.25);
+              const severelyShortTranscript =
+                cleanTranscript.length > 0 &&
+                cleanTranscript.length < cleanTextLen * 0.4 &&
+                actualSec < expectedSec * 0.55;
+
+              if (severelyShortAudio || severelyShortTranscript) {
+                reject(
+                  new Error(
+                    `Output truncated early (${actualSec.toFixed(1)}s vs ~${Math.round(expectedSec)}s expected, ${cleanTranscript.length}/${cleanTextLen} chars heard).`
+                  )
+                );
+                return;
+              }
+            }
+
+            resolve({ pcmBytes: combined, transcript: cleanTranscript });
           };
 
           const finishErr = (msg) => {
@@ -1110,7 +1145,57 @@
             reject(new Error(msg));
           };
 
+          const handleParsedMessage = (msg) => {
+            if (settled) return;
+
+            if (msg.error) {
+              finishErr(msg.error.message || JSON.stringify(msg.error));
+              return;
+            }
+
+            if (msg.setupComplete && !setupDone) {
+              setupDone = true;
+              ws.send(
+                JSON.stringify({
+                  clientContent: {
+                    turns: [
+                      {
+                        role: 'user',
+                        parts: [{ text }],
+                      },
+                    ],
+                    turnComplete: true,
+                  },
+                })
+              );
+              return;
+            }
+
+            const sc = msg.serverContent;
+            if (sc) {
+              if (sc.modelTurn && Array.isArray(sc.modelTurn.parts)) {
+                for (const part of sc.modelTurn.parts) {
+                  if (part.inlineData && part.inlineData.data) {
+                    pcmParts.push(base64ToBytes(part.inlineData.data));
+                  }
+                }
+              }
+              if (sc.outputTranscription && sc.outputTranscription.text) {
+                transcript += sc.outputTranscription.text;
+              }
+              if (sc.interrupted) {
+                finishErr('Live API turn was interrupted before completion.');
+                return;
+              }
+              if (sc.turnComplete) {
+                turnComplete = true;
+                finishOk();
+              }
+            }
+          };
+
           ws.onopen = () => {
+            resetInactivityTimer();
             const setupPayload = {
               setup: {
                 model: modelId.startsWith('models/') ? modelId : `models/${modelId}`,
@@ -1133,53 +1218,19 @@
             ws.send(JSON.stringify(setupPayload));
           };
 
-          ws.onmessage = async (event) => {
-            try {
-              const rawText = typeof event.data === 'string' ? event.data : await event.data.text();
-              const msg = JSON.parse(rawText);
-
-              if (msg.error) {
-                finishErr(msg.error.message || JSON.stringify(msg.error));
-                return;
-              }
-
-              if (msg.setupComplete && !setupDone) {
-                setupDone = true;
-                ws.send(
-                  JSON.stringify({
-                    clientContent: {
-                      turns: [
-                        {
-                          role: 'user',
-                          parts: [{ text }],
-                        },
-                      ],
-                      turnComplete: true,
-                    },
-                  })
-                );
-                return;
-              }
-
-              const sc = msg.serverContent;
-              if (sc) {
-                if (sc.modelTurn && Array.isArray(sc.modelTurn.parts)) {
-                  for (const part of sc.modelTurn.parts) {
-                    if (part.inlineData && part.inlineData.data) {
-                      pcmParts.push(base64ToBytes(part.inlineData.data));
-                    }
-                  }
-                }
-                if (sc.outputTranscription && sc.outputTranscription.text) {
-                  transcript += sc.outputTranscription.text;
-                }
-                if (sc.turnComplete) {
-                  finishOk();
-                }
-              }
-            } catch (err) {
-              finishErr(err.message || 'Failed to parse WebSocket message');
-            }
+          ws.onmessage = (event) => {
+            resetInactivityTimer();
+            msgQueue = msgQueue
+              .then(async () => {
+                if (settled) return;
+                const rawText = typeof event.data === 'string' ? event.data : await event.data.text();
+                if (settled) return;
+                const msg = JSON.parse(rawText);
+                handleParsedMessage(msg);
+              })
+              .catch((err) => {
+                finishErr(err.message || 'Failed to parse WebSocket message');
+              });
           };
 
           ws.onerror = () => {
@@ -1187,13 +1238,20 @@
           };
 
           ws.onclose = (ev) => {
-            if (!settled) {
-              if (pcmParts.length > 0) {
-                finishOk();
-              } else {
-                finishErr(`Socket closed (${ev.code}${ev.reason ? ': ' + ev.reason : ''})`);
+            msgQueue.finally(() => {
+              if (!settled) {
+                const partialBytes = pcmParts.reduce((sum, a) => sum + a.length, 0);
+                const partialSec = (partialBytes / (24000 * 2)).toFixed(1);
+                const reasonPart = ev.reason ? `: ${ev.reason}` : '';
+                if (partialBytes > 0 && !turnComplete) {
+                  finishErr(
+                    `Stream closed before turnComplete (${ev.code}${reasonPart}, got ${partialSec}s partial audio)`
+                  );
+                } else {
+                  finishErr(`Socket closed (${ev.code}${reasonPart})`);
+                }
               }
-            }
+            });
           };
         });
       }
@@ -1261,24 +1319,45 @@
             el.pipelineStatusText.textContent = `Recording (${activeCount} active channel${activeCount === 1 ? '' : 's'})...`;
             renderChunks();
 
-            try {
-              const result = await synthesizeTextDirect(chunk.text);
+            const MAX_CHUNK_RETRIES = 2;
+            let result = null;
+            let lastErr = null;
+            for (let attempt = 0; attempt <= MAX_CHUNK_RETRIES; attempt++) {
+              if (state.abortRequested) break;
+              if (attempt > 0) {
+                const backoffMs = 1000 * Math.pow(2, attempt - 1);
+                chunk.error = `Retrying (${attempt}/${MAX_CHUNK_RETRIES})...`;
+                renderChunks();
+                await new Promise((r) => setTimeout(r, backoffMs));
+                if (state.abortRequested) break;
+              }
+              try {
+                result = await synthesizeTextDirect(chunk.text);
+                lastErr = null;
+                break;
+              } catch (err) {
+                lastErr = err;
+                if (state.abortRequested) break;
+              }
+            }
+
+            if (result && !lastErr) {
               if (chunk.wavUrl) URL.revokeObjectURL(chunk.wavUrl);
               const wavBlob = buildWavBlob(result.pcmBytes, 24000);
               chunk.pcmBytes = result.pcmBytes;
               chunk.wavUrl = URL.createObjectURL(wavBlob);
               chunk.durationSec = result.pcmBytes.length / (24000 * 2);
               chunk.transcript = result.transcript;
+              chunk.error = '';
               chunk.status = 'done';
               state.completedInRun++;
               rebuildMasterAudio();
-            } catch (err) {
-              if (state.abortRequested) {
-                chunk.status = 'pending';
-              } else {
-                chunk.status = 'error';
-                chunk.error = err.message || 'Unknown error';
-              }
+            } else if (state.abortRequested) {
+              chunk.status = 'pending';
+              chunk.error = '';
+            } else {
+              chunk.status = 'error';
+              chunk.error = (lastErr && lastErr.message) || 'Unknown error';
             }
 
             renderChunks();
@@ -1432,6 +1511,13 @@
               tr.textContent = `Heard: "${chunk.transcript}"`;
               card.appendChild(tr);
             }
+          }
+
+          if (chunk.status === 'running' && chunk.error) {
+            const retryP = document.createElement('p');
+            retryP.className = 'font-vfd text-[10px] text-[#b45309]';
+            retryP.textContent = chunk.error;
+            card.appendChild(retryP);
           }
 
           if (chunk.status === 'error') {
